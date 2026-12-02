@@ -2,7 +2,7 @@
 //
 // Dependency-free on purpose, like the rest of scripts/ci: the jobs that use it run no `npm ci`.
 //
-// THE KEY. A service-account key made by devops, in the project env var `P2P_EXTENSION_DEPLOY_SA_KEY` (base64 of the
+// THE KEY. A service-account key made by devops, in `P2P_EXTENSION_DEPLOY_SA_KEY` (CircleCI context `p2p-extension-bucket`) (base64 of the
 // JSON key file, the same shape the frontend's `gcloud_auth` step decodes). No gcloud: the key's `client_email` +
 // `private_key` sign a JWT-bearer grant for a short-lived Cloud Storage token (cws-upload.mjs `getAccessToken`), and
 // everything else is the JSON API. Devops scope the account to the objects these scripts own: the prod config

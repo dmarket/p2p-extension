@@ -19,7 +19,7 @@
 //
 // Environment:
 //   DEBUG_BUILD_GCS_URI          gs://<bucket>/<object> (project env var)
-//   P2P_EXTENSION_DEPLOY_SA_KEY  base64 of the service-account JSON key (project env var, set by devops; gcs.mjs)
+//   P2P_EXTENSION_DEPLOY_SA_KEY  base64 of the service-account JSON key (context p2p-extension-bucket; gcs.mjs)
 //   CIRCLE_SHA1, CIRCLE_BUILD_URL
 //                                the build, for the object's metadata (CircleCI sets them)
 //

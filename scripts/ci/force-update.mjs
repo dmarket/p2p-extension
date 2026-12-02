@@ -56,13 +56,13 @@
 // raise job writes a small state file (`state-write`) to the workspace, and the push job, which installs
 // nothing, reads it back through `state-read`, which accepts plain data only.
 //
-// THE KEY. A service-account key made by devops, in the project env var `P2P_EXTENSION_DEPLOY_SA_KEY`; the client
+// THE KEY. A service-account key made by devops, in `P2P_EXTENSION_DEPLOY_SA_KEY` (CircleCI context `p2p-extension-bucket`); the client
 // that signs with it lives in gcs.mjs (no gcloud). This script never names any object but the one above; the same
 // account also uploads the debug build (publish-debug-build.mjs).
 //
 // Environment:
 //   P2P_EXTENSION_DEPLOY_SA_KEY
-//                          gcs-*: base64 of the service-account JSON key (project env var, set by devops)
+//                          gcs-*: base64 of the service-account JSON key (context p2p-extension-bucket)
 //   CIRCLE_API_TOKEN       schedule / approved / trigger / unschedule: a CircleCI personal API token (project
 //                          env var)
 //   REPO_SLUG              schedule / trigger: owner/repo (the executor sets it)
