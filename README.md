@@ -210,6 +210,10 @@ mints a GitHub App token scoped to this repository (contents: write) for the one
 `release`, `pack_crx`, `delete_release_branch` and `push_min_version`. None of those jobs runs
 `npm ci`, and none may: the App key reaches every step of a job that lists the context. The App is a
 bypass actor on `main`'s review ruleset, so `push_min_version` can commit the forced minimum there.
+`P2P_EXTENSION_DEPLOY_SA_KEY` comes from the context `p2p-extension-bucket` (managed by devops in
+dmarket/terraform, restricted to this project), listed only by `publish_debug_build`, `raise_min_version` and
+`approve_force_update`.
+
 Everything else is a project-level environment variable:
 
 | Variables | Used by |
@@ -217,7 +221,6 @@ Everything else is a project-level environment variable:
 | `WXT_*` build configuration | `build-prod`, `build-debug`, `verify_store` |
 | `CRX_SIGNING_KEY_B64` (the CRX signing key) | `pack_crx` |
 | `CHROME_EXTENSION_ID`, `CHROME_PUBLISHER_ID`, `CHROME_SERVICE_ACCOUNT_*` | `store_preflight`, `upload_to_store` |
-| `P2P_EXTENSION_DEPLOY_SA_KEY` | `publish_debug_build`, `raise_min_version`, `approve_force_update` |
 | `CIRCLE_API_TOKEN` (a CircleCI personal token) | `watch_store_release`, `poll_store_release` |
 | `DEBUG_BUILD_GCS_URI` | `publish_debug_build` |
 
