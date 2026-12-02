@@ -14,6 +14,12 @@ the README.
 
 ## [Unreleased]
 
+Built against `@dmarket/p2p-tracker-core` `1.5.1-SNAPSHOT-development.351`.
+
+### Fixed
+
+- A trade that Steam answered with a timeout is no longer closed by mistake as the seller's fault (DMA-1117).
+
 ## [1.0.7-beta] - 2026-11-25
 
 Built against `@dmarket/p2p-tracker-core` `1.4.0-beta`.
