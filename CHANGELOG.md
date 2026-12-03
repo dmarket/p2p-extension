@@ -14,7 +14,7 @@ the README.
 
 ## [Unreleased]
 
-Built against `@dmarket/p2p-tracker-core` `1.5.1-SNAPSHOT-development.351`.
+Built against `@dmarket/p2p-tracker-core` `1.6.0-beta`.
 
 ### Fixed
 
