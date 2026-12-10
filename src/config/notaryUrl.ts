@@ -1,4 +1,5 @@
 import { defaultEnvironment } from '@/config/defaultEnvironment';
+import type { TrackerOverrides } from '@/config/settings';
 
 /**
  * The notary WebSocket the TLSN prover attests through: the compiled default, and the precedence that
@@ -65,4 +66,34 @@ export function resolveNotaryUrl(
   // default, which is the only route left to the no-op prover on a core that still gates on this URL.
   if (consoleOverride === null) return published;
   return published ?? DEFAULT_NOTARY_URL;
+}
+
+/** Where egress goes: the Cloudflare Worker frontend on p2p-wss-proxy, not the notary itself. */
+export const EGRESS_WORKER_URL = 'wss://p2p-wss-proxy.dmarket.com/notary/egress/v1';
+/** Stage counterpart of {@link EGRESS_WORKER_URL}; the host is the stage p2p-wss-proxy, the path is the prod one. */
+export const STAGE_EGRESS_WORKER_URL = 'wss://p2p-wss-proxy-stage.dmarket.com/notary/egress/v1';
+
+/**
+ * The Worker this build's environment proves through, or `undefined` where there is none (Dev).
+ *
+ * shortcut: follows the environment the build boots against, not the endpoints the debug console applied; a debug
+ * build switched to another preset gets the wrong Worker and needs the console's own notary field.
+ */
+export function egressWorkerUrl(): string | undefined {
+  const label = defaultEnvironment().label;
+  if (label === 'Prod') return EGRESS_WORKER_URL;
+  return import.meta.env.DEV && label === 'Stage' ? STAGE_EGRESS_WORKER_URL : undefined;
+}
+
+/**
+ * `web.notaryEgress` applied to the published tracker overrides: proxy issuance through the Worker.
+ *
+ * A separate key rather than publishing `tracker.notary.mode` / `notaryUrl`, because builds before 1.0.9 read those
+ * two but not `transport`, so they would send a direct proxy session that a worker-transport notary refuses. They
+ * ignore this key and stay on MPC. `egress` replaces a published `notaryUrl`: the core needs the Worker there.
+ */
+export function applyNotaryEgress(tracker: TrackerOverrides, egress: boolean): TrackerOverrides {
+  const worker = egress ? egressWorkerUrl() : undefined;
+  if (!worker) return tracker;
+  return { ...tracker, notary: { ...tracker.notary, mode: 'proxy', transport: 'egress', notaryUrl: worker } };
 }

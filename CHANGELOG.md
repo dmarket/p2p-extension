@@ -14,6 +14,11 @@ the README.
 
 ## [Unreleased]
 
+### Changed
+
+- Trade proofs can be switched remotely to proxy mode through the DMarket relay (DMA-1061). New remote-config key:
+  `web.notaryEgress`.
+
 ## [1.0.8-beta] - 2026-12-03
 
 Built against `@dmarket/p2p-tracker-core` `1.6.1-beta`.

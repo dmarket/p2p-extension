@@ -1,6 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { TrackerConfig } from '@dmarket/p2p-tracker-core-domain';
 import { buildTrackerConfig } from '@/core/config';
+import { applyNotaryEgress, EGRESS_WORKER_URL } from '@/config/notaryUrl';
 import { parseSettings, type TrackerOverrides } from '@/config/settings';
 import { REMOTE_CONFIG_PARAM } from '@/infra/remoteConfig';
 
@@ -185,6 +186,17 @@ describe('buildTrackerConfig — one sentinel per group lands on its declared fi
     expect(proxy.notary.mode).toBe('proxy');
     expect(proxy.notary.transport).toBe('direct'); // a published transport is refused
     expect(published('PROXY').notary.mode).toBe('mpc');
+  });
+
+  it('a published web.notaryEgress builds a config the core accepts: proxy, egress, the Worker', () => {
+    // A pairing the core refuses would throw in NotaryConfig and stop the tracker on every install that reads it.
+    for (const k of ['STAGE', 'DEV']) for (const f of ['API', 'FE']) vi.stubEnv(`WXT_${k}_${f}_URL`, '');
+    const doc = JSON.stringify({ tracker: { notary: { mode: 'mpc' } }, web: { notaryEgress: true } });
+    const s = parseSettings({ [REMOTE_CONFIG_PARAM]: doc });
+    const cfg = build(applyNotaryEgress(s.tracker, s.web.notaryEgress));
+    expect(cfg.notary.mode).toBe('proxy');
+    expect(cfg.notary.transport).toBe('egress');
+    expect(cfg.notary.notaryUrl).toBe(EGRESS_WORKER_URL);
   });
 
   it('steamEndpoints.bulkOfferThreshold (slot 10) and a path field', () => {

@@ -41,7 +41,7 @@
       "deferRefreshWhileSiteTabOpen": false
     },
     "notary": {
-      "mode": "proxy"
+      "mode": "mpc"
     },
     "steamEndpoints": {
       "getTradeOfferPath": "/IEconService/GetTradeOffer/v1/",
@@ -107,6 +107,7 @@
     "notaryStuckAfterMs": 25000,
     "notaryStallAfterMs": 0,
     "notaryProofsPerInstance": 5,
+    "notaryEgress": true,
     "remoteConfigFetchIntervalMs": 3600000,
     "dmarketUrl": "https://dmarket.com/",
     "errorReporting": {

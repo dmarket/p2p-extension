@@ -32,7 +32,7 @@ import { registerReportRelay, reportError, setReportSink } from '@/infra/report/
 import { enqueue, flush } from '@/infra/report/outbox';
 import { fetchRemoteConfig, hasFetchedRemoteConfig, type ConfigEntries } from '@/infra/remoteConfig';
 import { defaultEnvironment } from '@/config/defaultEnvironment';
-import { resolveNotaryUrl } from '@/config/notaryUrl';
+import { applyNotaryEgress, resolveNotaryUrl } from '@/config/notaryUrl';
 import { extensionVersion } from '@/util/extensionVersion';
 import {
   DMARKET_ORIGINS,
@@ -570,7 +570,8 @@ export default defineBackground(() => {
     if (firstFetchEver) {
       await Promise.race([configFetch, delay(FIRST_CONFIG_FETCH_BUDGET_MS)]);
     }
-    currentOverrides = (await loadSettings()).tracker;
+    const settings = await loadSettings();
+    currentOverrides = applyNotaryEgress(settings.tracker, settings.web.notaryEgress);
     // Debug builds: resolve the debug console's stored endpoint overrides BEFORE the first start, so
     // the reconcile in debug/boot.ts finds nothing to change — previously it stop+restarted the
     // just-booted core on every spawn whenever a stored override differed from the build default
@@ -649,7 +650,7 @@ export default defineBackground(() => {
     // Apply LATER remote-config changes to the running core — rare, only on an actual publish (NOT on
     // every respawn: currentOverrides now reflects exactly what the core was started with).
     subscribeSettings((s) => {
-      reconcileOverrides(s.tracker);
+      reconcileOverrides(applyNotaryEgress(s.tracker, s.web.notaryEgress));
       // A publish that raises (or lowers) the minimum, arriving by any path — including the debug console's
       // forced refresh. Not a recheck: an unchanged minimum keeps its state.
       void evaluateForceUpdate(s.web.minExtensionVersion);

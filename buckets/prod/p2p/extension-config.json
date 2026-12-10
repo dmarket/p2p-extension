@@ -107,6 +107,7 @@
     "notaryStuckAfterMs": 25000,
     "notaryStallAfterMs": 0,
     "notaryProofsPerInstance": 5,
+    "notaryEgress": false,
     "remoteConfigFetchIntervalMs": 3600000,
     "dmarketUrl": "https://dmarket.com/",
     "errorReporting": {

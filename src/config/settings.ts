@@ -320,8 +320,9 @@ export interface NotaryOverrides {
   mode?: NotaryMode;
   /**
    * Notary transport. `egress` needs `proxy`, and then `notaryUrl` is the Cloudflare Worker rather than the
-   * notary; the core refuses any other pairing. Set only from the debug console, so it keeps a `rejectAlways`
-   * validator in NOTARY_SCHEMA: with only `mode` publishable, remote config cannot produce an invalid pair.
+   * notary; the core refuses any other pairing. Never published, so it keeps a `rejectAlways` validator in
+   * NOTARY_SCHEMA: it is set by the debug console and by `applyNotaryEgress` (`web.notaryEgress`), both of which
+   * set `proxy` with it.
    */
   transport?: NotaryTransport;
   /**
@@ -403,6 +404,8 @@ interface WebSettings {
   notaryStallAfterMs: number;
   /** Proofs one wasm instance serves before recycling; `0` never recycles — see NOTARY_PROOFS_PER_INSTANCE. */
   notaryProofsPerInstance: number;
+  /** Prove through the Cloudflare Worker in proxy mode instead of MPC — see `applyNotaryEgress`. */
+  notaryEgress: boolean;
   /** Client-side remote-config refetch interval (ms) — see REMOTE_CONFIG_FETCH_INTERVAL_MS. */
   remoteConfigFetchIntervalMs: number;
   /**
@@ -450,6 +453,7 @@ function defaultWeb(): WebSettings {
     notaryStuckAfterMs: NOTARY_STUCK_AFTER_MS,
     notaryStallAfterMs: NOTARY_STALL_AFTER_MS,
     notaryProofsPerInstance: NOTARY_PROOFS_PER_INSTANCE,
+    notaryEgress: false,
     remoteConfigFetchIntervalMs: REMOTE_CONFIG_FETCH_INTERVAL_MS,
     minExtensionVersion: undefined,
     dmarketUrl: DMARKET_URL,
@@ -855,6 +859,7 @@ function buildWeb(raw: Record<string, unknown>): WebSettings {
       stallAfter === 0 ? 0 : Math.min(Math.max(stallAfter, NOTARY_STALL_MIN_MS), NOTARY_STALL_MAX_MS);
   }
   if (proofsPerInstance !== undefined) web.notaryProofsPerInstance = proofsPerInstance;
+  if (typeof raw.notaryEgress === 'boolean') web.notaryEgress = raw.notaryEgress;
   if (fetchInterval !== undefined) web.remoteConfigFetchIntervalMs = fetchInterval;
   if (minVersion !== undefined) web.minExtensionVersion = minVersion;
   web.errorReporting = buildErrorReporting(isObj(raw.errorReporting) ? raw.errorReporting : {});

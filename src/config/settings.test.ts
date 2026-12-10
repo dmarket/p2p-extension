@@ -71,6 +71,21 @@ describe('parseSettings — document shape', () => {
   });
 });
 
+describe('web.notaryEgress, the switch to proxy issuance through the Worker', () => {
+  it('accepts only a boolean, and defaults to off', () => {
+    const egress = (value: unknown) => parse({ web: { notaryEgress: value } }).web.notaryEgress;
+    expect(egress(true)).toBe(true);
+    expect(egress(false)).toBe(false);
+    for (const bad of ['true', 1, null, undefined]) expect(egress(bad)).toBe(false);
+  });
+
+  it('leaves the parsed tracker overrides a mirror of the document (the service worker applies it)', () => {
+    // bucketConfig.test.ts compares every field of the published file with what this returns.
+    const s = parse({ tracker: { notary: { mode: 'mpc' } }, web: { notaryEgress: true } });
+    expect(s.tracker.notary).toEqual({ mode: 'mpc' });
+  });
+});
+
 describe('tracker.notary.mode, the remote MPC/proxy switch', () => {
   it('accepts only the core wire values', () => {
     const mode = (value: unknown) => parse({ tracker: { notary: { mode: value } } }).tracker.notary?.mode;

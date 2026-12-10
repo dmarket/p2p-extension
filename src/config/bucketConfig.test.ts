@@ -25,6 +25,8 @@ const read = (env: 'prod' | 'stage'): Json =>
  * published value outranks the dev notary a debug build carries (`resolveNotaryUrl`) — and
  * `maxRecvRecordsOnline` defaults to `null` (keep the prover's own default), which has no number to publish in
  * its place. `mode` is listed so the MPC/proxy switch is visible; a file set to `proxy` needs a DEVIATIONS entry.
+ * Proxy issuance is switched on with `web.notaryEgress`, not with `mode`: builds before 1.0.9 read `mode` but cannot
+ * reach a worker-transport notary, so `mode` stays `mpc` for them.
  */
 const NOTARY_OMITTED = PUBLISHABLE_TRACKER_FIELDS.notary
   .filter((key) => key !== 'mode')
@@ -38,7 +40,7 @@ const DEVIATIONS: Record<'prod' | 'stage', Record<string, unknown>> = {
     'tracker.cadence.fallbackHeartbeatIntervalMs': 60000,
     'web.knownScamPartners': ['76561198781084366'],
     'tracker.receivedOfferNameCheck': true,
-    'tracker.notary.mode': 'proxy',
+    'web.notaryEgress': true,
   },
 };
 

@@ -1,7 +1,16 @@
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { NotaryConfig } from '@dmarket/p2p-tracker-core-domain';
 import { defaultEnvironment } from '@/config/defaultEnvironment';
-import { DEFAULT_NOTARY_URL, PROD_NOTARY_URL, resolveNotaryUrl } from '@/config/notaryUrl';
+import {
+  applyNotaryEgress,
+  DEFAULT_NOTARY_URL,
+  EGRESS_WORKER_URL,
+  egressWorkerUrl,
+  PROD_NOTARY_URL,
+  resolveNotaryUrl,
+  STAGE_EGRESS_WORKER_URL,
+} from '@/config/notaryUrl';
+import type { TrackerOverrides } from '@/config/settings';
 
 // The precedence table from resolveNotaryUrl's KDoc, asserted rather than described. Both bugs this
 // function has had were ordering bugs (a build default outranking a publish; "never spoke" and "cleared"
@@ -56,5 +65,43 @@ describe('resolveNotaryUrl', () => {
     // own constant is the core's assertion to make (`TrackerConfigTest` makes it), and re-making it here
     // would be the same fact owned in two repos, which is the problem this test exists to solve.
     expect(PROD_NOTARY_URL).toBe(NotaryConfig.Companion.PRODUCTION_NOTARY_URL);
+  });
+});
+
+// The repo's real .env leaks into import.meta.env under vitest, so every case pins the environment itself.
+describe('egressWorkerUrl / applyNotaryEgress', () => {
+  const env = (stage: boolean, dev: boolean) => {
+    for (const [k, on] of [['STAGE', stage], ['DEV', dev]] as const) {
+      vi.stubEnv(`WXT_${k}_API_URL`, on ? `https://api-${k}.example` : '');
+      vi.stubEnv(`WXT_${k}_FE_URL`, on ? `https://fe-${k}.example/` : '');
+    }
+  };
+  beforeEach(() => env(false, false));
+
+  it('picks the Worker of the environment the build boots against, and none for Dev', () => {
+    expect(egressWorkerUrl()).toBe(EGRESS_WORKER_URL);
+    env(true, true);
+    expect(egressWorkerUrl()).toBe(STAGE_EGRESS_WORKER_URL);
+    env(false, true);
+    expect(egressWorkerUrl()).toBeUndefined();
+    // Deployed endpoints: a typo here ships a build whose every egress proof dies.
+    expect(EGRESS_WORKER_URL).toBe('wss://p2p-wss-proxy.dmarket.com/notary/egress/v1');
+  });
+
+  it('on: proxy through the Worker, replacing a published notary URL and keeping the other fields', () => {
+    const published: TrackerOverrides = { notary: { mode: 'mpc', notaryUrl: 'wss://notary.test/v1/', maxRecvData: 9 } };
+    expect(applyNotaryEgress(published, true).notary).toEqual({
+      mode: 'proxy',
+      transport: 'egress',
+      notaryUrl: EGRESS_WORKER_URL,
+      maxRecvData: 9,
+    });
+  });
+
+  it('off, or no Worker for this environment: the published overrides pass through untouched', () => {
+    const published: TrackerOverrides = { notary: { mode: 'mpc' } };
+    expect(applyNotaryEgress(published, false)).toBe(published);
+    env(false, true);
+    expect(applyNotaryEgress(published, true)).toBe(published);
   });
 });
