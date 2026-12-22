@@ -81,10 +81,8 @@ const DEBUG_SYMBOLS = [
 //
 // An independent literal, like EXPECTED_PERMISSIONS above and for the same reason — an expectation
 // derived from the source it checks would follow a typo straight into the bundle. What it verifies is
-// only that SOME shipped script carries the string: `src/config/notaryUrl.ts` is unit-tested for the
-// resolution itself, and once the core publish lands its own default is a second occurrence, at which
-// point this can no longer tell the two apart. Pinning them to each other needs the core's constant read
-// at runtime (a test against the domain module) — worth adding as soon as that const is installed.
+// only that SOME shipped script carries the string: the core compiles in the same default, so this cannot
+// tell its copy from ours. `src/config/notaryUrl.test.ts` pins the two to each other and tests the resolution.
 const PROD_NOTARY_URL = 'wss://api.dmarket.com/provenance/v1/';
 
 // The dev-only fetch wraps (debug/netLog.ts, debug/simulate.ts, background/dev-steam-redirect.ts).
