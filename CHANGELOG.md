@@ -16,7 +16,7 @@ the README.
 
 ## [1.0.9-beta] - 2026-12-10
 
-Built against `@dmarket/p2p-tracker-core` `1.6.1-beta`.
+Built against `@dmarket/p2p-tracker-core` `2.0.2-beta`.
 
 ### Changed
 
