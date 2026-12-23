@@ -665,7 +665,7 @@ workflows:
     when:
       and:
         - not:
-            equal: [scheduled_pipeline, << pipeline.trigger_source >>]
+            equal: [schedule, << pipeline.trigger.type >>]
         - equal: ['', << pipeline.parameters.store_release_outcome >>]
         - equal: ['', << pipeline.parameters.verify_store_tag >>]
     jobs:
@@ -792,7 +792,7 @@ workflows:
   store_watch:
     when:
       and:
-        - equal: [scheduled_pipeline, << pipeline.trigger_source >>]
+        - equal: [schedule, << pipeline.trigger.type >>]
         - not:
             equal: ['', << pipeline.parameters.store_watch_version >>]
     jobs:
